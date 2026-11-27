@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Posts{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Publicações</h1>
+  {% if g.user %}
+    <a href="{{ url_for('blog.create') }}" class="btn btn-primary">+ Novo Post</a>
+  {% endif %}
+</div>
+
+{% if posts %}
+  <div class="row row-cols-1 row-cols-md-2 g-4">
+    {% for post in posts %}
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          {% if post.imagem_post %}
+            <img
+              src="{{ url_for('static', filename='uploads/posts/' ~ post.imagem_post) }}"
+              class="card-img-top"
+              alt="Imagem do post {{ post.title }}"
+              style="max-height: 240px; object-fit: cover;"
+            >
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ post.title }}</h5>
+            <p class="card-text text-secondary flex-grow-1">{{ post.body }}</p>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>
+                Por <strong>{{ post.author.username }}</strong> · {{ post.created.strftime('%d/%m/%Y %H:%M') }}
+              </span>
+              {% if g.user and g.user.id == post.author_id %}
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('blog.update', id=post.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                  <form action="{{ url_for('blog.delete', id=post.id) }}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-light border text-center">
+    Ainda não há posts cadastrados.
+  </div>
+{% endif %}
+{% endblock %}
